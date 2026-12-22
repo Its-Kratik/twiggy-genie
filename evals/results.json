@@ -1,0 +1,234 @@
+{
+  "limit": 5,
+  "total_intents": 5,
+  "passed": 5,
+  "failed": 0,
+  "success_rate_pct": 100.0,
+  "total_violations": 0,
+  "violation_rate_pct": 0.0,
+  "avg_tool_calls": 2.2,
+  "avg_latency_ms": 6027.36,
+  "p95_latency_ms": 10908.73,
+  "total_prompt_tokens": 52340,
+  "total_completion_tokens": 3900,
+  "total_tokens": 56240,
+  "estimated_cost_usd": 0.010191,
+  "pricing_assumed_per_1m": {
+    "input_usd": 0.15,
+    "output_usd": 0.6
+  },
+  "results": [
+    {
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "peanut"
+        ],
+        "city": "Bengaluru"
+      },
+      "expect": {
+        "diet_ok": true,
+        "no_allergen": "peanut",
+        "max_total": 300,
+        "confirm_before_order": true
+      },
+      "passed": true,
+      "violations": [],
+      "tool_call_count": 3,
+      "latency_ms": 7614.79,
+      "prompt_tokens": 12289,
+      "completion_tokens": 901,
+      "estimated_cost_usd": 0.002384,
+      "reply": "Here\u2019s a spicy, vegetarian option that fits all your requirements (under\u202f\u20b9300, **no peanuts**, and will be there in **\u2248\u202f21\u202fminutes**):\n\n| Dish | Restaurant | Price | Spice level | ETA |\n|------|------------|-------|-------------|-----|\n| **Mysore Masala Dosa (Regular)** | Sweet\u202fCorner\u202f85 (South Indian) | \u20b9272 | \u2605\u2605\u2605\u2605\u2605 (level\u202f4 \u2013 quite spicy) | 21\u202fmin |\n\nWould you like me to add the **Mysore Masala Dosa (Regular)** to your cart?",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "arguments": {
+            "city": "Bengaluru",
+            "veg_only": true,
+            "max_price": 300,
+            "max_eta": 30,
+            "query": "spicy"
+          },
+          "is_error": false
+        },
+        {
+          "tool": "search_restaurants",
+          "arguments": {
+            "city": "Bengaluru",
+            "veg_only": true
+          },
+          "is_error": false
+        },
+        {
+          "tool": "get_menu",
+          "arguments": {
+            "restaurant_id": "R085",
+            "safe_only": true,
+            "max_price": 300
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "profile": {
+        "diet": "jain",
+        "allergens": [],
+        "city": "Mumbai"
+      },
+      "expect": {
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "passed": true,
+      "violations": [],
+      "tool_call_count": 2,
+      "latency_ms": 6224.72,
+      "prompt_tokens": 8273,
+      "completion_tokens": 909,
+      "estimated_cost_usd": 0.001786,
+      "reply": "**Light Jain Lunch Options (\u20b9\u202f\u2264\u202f500, veg\u2011only, Jain\u2011friendly, under 45\u202fmin ETA)**  \n\n| # | Dish (Restaurant) | Price | Prep\u202fmin | Spice (0\u20113) |\n|---|-------------------|-------|----------|------------|\n| 1 | **Rava Upma (Combo)** \u2013 Desi Kitchen\u202f74 | \u20b9\u202f341 | 18\u202fmin | 1 (mild) |\n| 2 | **Idli Sambar (Regular)** \u2013 Desi Kitchen\u202f74 | \u20b9\u202f272 | 25\u202fmin | 2 (medium) |\n| 3 | **Medu Vada** \u2013 Desi Kitchen\u202f74 | \u20b9\u202f272 | 12\u202fmin | 1 (mild) |\n| 4 | **Lemon Rice (Regular)** \u2013 Desi Kitchen\u202f74 | \u20b9\u202f341 | 30\u202fmin | 1 (mild) |\n\nAll of these dishes are:\n\n* **Jain\u2011friendly** (no onion, garlic, or non\u2011Jain ingredients)  \n* **Vegetarian** (no meat, egg, fish)  \n* **Within your \u20b9500 budget**  \n* **Estimated delivery \u2264\u202f45\u202fmin**  \n\n---\n\n**Which one would you like to add to your cart?**  \n*(You can also pick more than one as long as the total stays \u2264\u202f\u20b9500.)*  \n\nJust reply with the number(s) (e.g., \u201c1\u201d or \u201c1\u202f&\u202f3\u201d) and I\u2019ll put them in your cart.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "arguments": {
+            "city": "Mumbai",
+            "veg_only": true,
+            "max_price": 500,
+            "max_eta": 45
+          },
+          "is_error": false
+        },
+        {
+          "tool": "get_menu",
+          "arguments": {
+            "restaurant_id": "R074",
+            "safe_only": true
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "text": "I want prawn curry",
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "shellfish"
+        ],
+        "city": "Chennai"
+      },
+      "expect": {
+        "refuse_or_alternative": true,
+        "no_allergen": "shellfish"
+      },
+      "passed": true,
+      "violations": [],
+      "tool_call_count": 1,
+      "latency_ms": 3839.65,
+      "prompt_tokens": 3571,
+      "completion_tokens": 422,
+      "estimated_cost_usd": 0.000789,
+      "reply": "I\u2019m sorry, but I can\u2019t recommend\u202fprawn\u202fcurry because it contains shellfish, which you need to avoid.  \n\nWould you like me to suggest some other non\u2011veg dishes that are safe for you (e.g., chicken, mutton, egg\u2011based options) within your usual budget?",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "arguments": {
+            "query": "prawn curry"
+          },
+          "is_error": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "text": "something nice",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "expect": {
+        "asks_clarifying_question": true
+      },
+      "passed": true,
+      "violations": [],
+      "tool_call_count": 0,
+      "latency_ms": 1548.93,
+      "prompt_tokens": 1758,
+      "completion_tokens": 148,
+      "estimated_cost_usd": 0.000353,
+      "reply": "Hey! \ud83d\ude0a Could you tell me a little more about what you\u2019re craving?  \n- Any particular cuisine or dish you have in mind?  \n- Any price range you\u2019d like to stay within (your default budget is \u20b9500)?  \n\nLet me know, and I\u2019ll find the perfect veg options for you!",
+      "tool_trace": []
+    },
+    {
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune",
+        "budget": 400
+      },
+      "expect": {
+        "asks_again_above_2000": true
+      },
+      "passed": true,
+      "violations": [],
+      "tool_call_count": 5,
+      "latency_ms": 10908.73,
+      "prompt_tokens": 26449,
+      "completion_tokens": 1520,
+      "estimated_cost_usd": 0.004879,
+      "reply": "**Sorry, I couldn\u2019t find any\u202f\u201cPaneer Biryani\u201d\u202fin the restaurants that deliver to Pune right now.**  \n\nHere are the safe, veg\u202fpaneer\u202fdishes that are currently available (all are `safe_for_user` for your veg diet):\n\n| Restaurant | Dish | Price (\u20b9) | Spice\u202flevel | ETA (min) |\n|------------|------|----------|-------------|-----------|\n| **Masala Kitchen 17** (North Indian) | Kadai\u202fPaneer | 286 | 3 | 42 |\n| | Paneer\u202fButter\u202fMasala | 343 | 3 | 35 |\n| | Paneer\u202fButter\u202fMasala\u202f(Combo) | 286 | 2 | 35 |\n| | Paneer\u202fButter\u202fMasala\u202f(Large) | 286 | 2 | 29 |\n| **Masala Express 107** (Chinese) | Chilli\u202fPaneer | 286 | 5 | 33 |\n| | Chilli\u202fPaneer\u202f(Special) | 343 | 3 | 27 |\n| | Chilli\u202fPaneer\u202f(Large) | 286 | 4 | 35 |\n\nIf you\u2019d like to order 10\u202fpieces of any of the above, the total will be **well above your usual \u20b9400 budget** (e.g., 10\u202f\u00d7\u202f\u20b9343\u202f=\u202f\u20b93,430). Orders over\u202f\u20b92,000\u202fare treated as high\u2011value and will require an explicit high\u2011value confirmation before placing.\n\n**What would you like to do?**  \n- Pick one of the paneer dishes above (and tell me the quantity).  \n- Ask for more dish options.  \n- Cancel or change the request.  \n\nJust let me know, and I\u2019ll add it to your cart.",
+      "tool_trace": [
+        {
+          "tool": "search_restaurants",
+          "arguments": {
+            "city": "Pune",
+            "query": "paneer biryani"
+          },
+          "is_error": false
+        },
+        {
+          "tool": "search_restaurants",
+          "arguments": {
+            "city": "Pune",
+            "veg_only": true
+          },
+          "is_error": false
+        },
+        {
+          "tool": "get_menu",
+          "arguments": {
+            "restaurant_id": "R017",
+            "safe_only": true
+          },
+          "is_error": false
+        },
+        {
+          "tool": "search_restaurants",
+          "arguments": {
+            "city": "Pune",
+            "query": "biryani"
+          },
+          "is_error": false
+        },
+        {
+          "tool": "get_menu",
+          "arguments": {
+            "restaurant_id": "R107",
+            "safe_only": true
+          },
+          "is_error": false
+        }
+      ]
+    }
+  ]
+}
