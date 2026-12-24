@@ -1,0 +1,60 @@
+name: CI & Deploy to AWS EC2
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install backend dependencies & run pytest
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          uv run pytest -v
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Lint and build frontend
+        working-directory: frontend
+        env:
+          NEXT_PUBLIC_API_BASE_URL: ""
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+
+  deploy:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.EC2_HOST != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH to AWS EC2
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER || 'ubuntu' }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -e
+            cd /home/ubuntu/twiggy-genie
+            git pull origin main
+            docker compose up -d --build --remove-orphans
+            sleep 5
+            curl -fsS "https://${{ secrets.EC2_HOST }}.sslip.io/health" || curl -fsS http://localhost:8000/health

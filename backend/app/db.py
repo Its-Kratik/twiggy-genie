@@ -10,11 +10,13 @@ from sqlmodel import Session, SQLModel, create_engine
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BACKEND_DIR / ".env")
 
-DEFAULT_DATABASE_URL = "sqlite:///./twiggy.db"
+DEFAULT_DATABASE_URL = (
+    os.getenv("DEFAULT_DATABASE_URL") or "sqlite:///./twiggy.db"
+).strip()
 
 
 def _resolve_database_url() -> str:
-    """Resolve DATABASE_URL from env, falling back to local SQLite if unset/placeholder."""
+    """Resolve DATABASE_URL from env, falling back to local/volume SQLite if unset/placeholder."""
     raw_url = (os.getenv("DATABASE_URL") or "").strip()
     if not raw_url or raw_url == "your_postgres_url_here" or "://" not in raw_url:
         return DEFAULT_DATABASE_URL
@@ -29,6 +31,9 @@ DATABASE_URL = _resolve_database_url()
 
 _engine_kwargs: dict = {"echo": False}
 if DATABASE_URL.startswith("sqlite"):
+    if DATABASE_URL.startswith("sqlite:////"):
+        sqlite_path = Path(DATABASE_URL.replace("sqlite:///", "", 1))
+        sqlite_path.parent.mkdir(parents=True, exist_ok=True)
     _engine_kwargs["connect_args"] = {"check_same_thread": False}
 else:
     _engine_kwargs["pool_pre_ping"] = True

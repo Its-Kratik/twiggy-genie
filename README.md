@@ -177,6 +177,33 @@ Full per-intent results and tool traces are saved to `evals/results.json`.
 
 ---
 
+## Deployment & CI/CD (AWS EC2)
+
+Twiggy Genie ships with multi-stage Docker builds, **Caddy** automatic HTTPS (with `flush_interval -1` for SSE chat streaming and Streamable HTTP `/mcp`), persistent SQLite storage (`twiggy_data:/app/data`), and GitHub Actions CI/CD.
+
+### 1. EC2 Server Setup (Ubuntu)
+
+1. Provision an EC2 instance (open inbound TCP ports `22`, `80`, `443`, plus UDP `443` for HTTP/3) with Docker and Docker Compose plugin installed.
+2. Clone the repo to `/home/ubuntu/twiggy-genie` and create `backend/.env` with your production `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL`.
+3. Set `APP_DOMAIN` in a root `.env` (or export it)—either your custom domain or `<EC2_IP>.sslip.io` for automatic Let's Encrypt TLS:
+   ```bash
+   echo "APP_DOMAIN=<EC2_PUBLIC_IP>.sslip.io" > .env
+   docker compose up -d --build
+   ```
+4. Verify live HTTPS health & MCP endpoint:
+   ```bash
+   curl https://<EC2_PUBLIC_IP>.sslip.io/health
+   # {"status":"ok"}
+   ```
+
+### 2. GitHub Actions CI/CD (`.github/workflows/ci-cd.yml`)
+
+- **`ci` job** (runs on every push & PR to `main`): installs `uv` and runs `uv run pytest` (offline unit, guardrail, auth, commerce, and `/mcp` tests without needing `LLM_API_KEY`), plus `npm ci`, `npm run lint`, and `npm run build` in `frontend/`.
+- **`deploy` job** (runs on `push` to `main` when `secrets.EC2_HOST` is configured): SSHs into `/home/ubuntu/twiggy-genie` via `appleboy/ssh-action@v1.2.0`, pulls `main`, runs `docker compose up -d --build --remove-orphans`, and verifies `/health`.
+  - Required GitHub Actions Secrets: `EC2_HOST` (public IP or hostname), `EC2_SSH_KEY` (private SSH key), and optional `EC2_USER` (defaults to `ubuntu`).
+
+---
+
 ## Security & Repo Hygiene
 
 - `.gitignore` excludes `backend/.env`, `backend/twiggy.db`, `*.db`, `frontend/node_modules`, and `frontend/.next`.

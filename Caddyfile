@@ -1,0 +1,12 @@
+{$APP_DOMAIN:localhost} {
+    @backend path /api/* /mcp /mcp/* /health /docs /docs/* /openapi.json /redoc
+    handle @backend {
+        reverse_proxy backend:8000 {
+            flush_interval -1
+        }
+    }
+
+    handle {
+        reverse_proxy frontend:3000
+    }
+}

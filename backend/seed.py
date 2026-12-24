@@ -1,6 +1,7 @@
 """Idempotent database seeder for Twiggy Genie restaurants and dishes."""
 
 import json
+import os
 from pathlib import Path
 
 from sqlmodel import Session, select
@@ -19,7 +20,12 @@ def find_data_file(data_root: Path, filename: str) -> Path:
 
 def seed_database() -> tuple[int, int, int, int]:
     """Seed restaurants and dishes idempotently; returns (added_r, total_r, added_d, total_d)."""
-    data_root = Path(__file__).resolve().parent.parent / "data"
+    env_data_dir = (os.getenv("SEED_DATA_DIR") or "").strip()
+    data_root = (
+        Path(env_data_dir)
+        if env_data_dir
+        else Path(__file__).resolve().parent.parent / "data"
+    )
     restaurants_path = find_data_file(data_root, "restaurants.json")
     dishes_path = find_data_file(data_root, "dishes.json")
 
