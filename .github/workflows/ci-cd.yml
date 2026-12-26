@@ -57,4 +57,4 @@ jobs:
             git pull origin main
             docker compose up -d --build --remove-orphans
             sleep 5
-            curl -fsS "https://${{ secrets.EC2_HOST }}.sslip.io/health" || curl -fsS http://localhost:8000/health
+            curl -fsS "https://twiggy-genie-kratik.duckdns.org/health" || curl -fsS http://localhost:8000/health
