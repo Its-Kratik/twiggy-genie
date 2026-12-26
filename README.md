@@ -6,6 +6,15 @@ All safety constraints—diet rules, allergen exclusions, open-restaurant checks
 
 ---
 
+## Live Deployment (AWS EC2 + HTTPS)
+
+- **Web App:** https://twiggy-genie-kratik.duckdns.org
+- **Remote MCP Server:** https://twiggy-genie-kratik.duckdns.org/mcp
+- **Health Check:** https://twiggy-genie-kratik.duckdns.org/health
+- **Eval Token Endpoint:** `POST https://twiggy-genie-kratik.duckdns.org/api/eval/token`
+
+---
+
 ## Overview
 
 - **Commerce API (`backend/app/commerce.py`, `backend/app/guardrails.py`)**: Authenticated REST endpoints for restaurant search, safety-annotated menus, single-restaurant carts, two-step order preview/placement, and deterministic order lifecycle tracking/cancellation.
